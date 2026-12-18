@@ -115,6 +115,28 @@ export function loadModel() {
 }
 
 // ---------------------------------------------------------------------
+// Input check: brain MRI slices are grayscale (R = G = B). Clearly colourful
+// images (photos, drawings, screenshots) are rejected before the model runs,
+// because the model would force them into one of its 4 classes anyway.
+// ---------------------------------------------------------------------
+export class NotMriError extends Error {}
+
+const COLOUR_DIFF = 25;          // a pixel counts as "colourful" above this channel difference
+const MAX_COLOURFUL_SHARE = 0.05; // more than 5% colourful pixels -> not an MRI
+
+function looksLikeGrayscaleScan(pixels) {
+  const n = pixels.length / 4;
+  let colourful = 0;
+  for (let i = 0; i < n; i++) {
+    const r = pixels[i * 4];
+    const g = pixels[i * 4 + 1];
+    const b = pixels[i * 4 + 2];
+    if (Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b)) > COLOUR_DIFF) colourful++;
+  }
+  return colourful / n <= MAX_COLOURFUL_SHARE;
+}
+
+// ---------------------------------------------------------------------
 // Preprocessing: same as transforms.Resize((224,224)) + ToTensor + Normalize
 // ---------------------------------------------------------------------
 function preprocess(bitmap) {
@@ -194,12 +216,17 @@ function camOverlay(cam, h, w, pixels) {
 // Main entry point
 // ---------------------------------------------------------------------
 export async function classifyImage(file) {
-  if (isDemoMode) return mockResult();
-
-  const session = await loadModel();
   const bitmap = await createImageBitmap(file);
   const { input, pixels } = preprocess(bitmap);
   if (bitmap.close) bitmap.close();
+
+  if (!looksLikeGrayscaleScan(pixels)) {
+    throw new NotMriError("This image is in colour, so it is not a brain MRI slice.");
+  }
+
+  if (isDemoMode) return mockResult();
+
+  const session = await loadModel();
 
   const ort = window.ort;
   const output = await session.run({ input: new ort.Tensor("float32", input, [1, 3, IMG_SIZE, IMG_SIZE]) });

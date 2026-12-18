@@ -231,3 +231,5 @@ img { max-width: 100%; display: block; }
 /* ---------- MODEL DOWNLOAD PROGRESS ---------- */
 .progress { width: 100%; max-width: 320px; height: 10px; background: #dce6f7; border-radius: 999px; overflow: hidden; }
 .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--navy-2)); transition: width 0.2s ease; }
+
+.limit-note { margin-top: 10px !important; font-size: 13px; color: #8a4b00; }

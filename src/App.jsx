@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { classifyImage, isDemoMode, loadModel, onModelProgress } from "./api.js";
+import { classifyImage, isDemoMode, loadModel, NotMriError, onModelProgress } from "./api.js";
 import "./App.css";
 
 // Test accuracy of the DEPLOYED checkpoint (printed by the Kaggle export cell)
@@ -123,6 +123,14 @@ export default function App() {
       setResult(r);
       setStatus("done");
     } catch (err) {
+      if (err instanceof NotMriError) {
+        setError(
+          "This does not look like a brain MRI. MRI slices are grayscale, but this image is in colour. " +
+            "Please upload a grayscale brain MRI slice (JPG or PNG)."
+        );
+        setStatus("idle");
+        return;
+      }
       console.error(err);
       setError("Could not load or run the model. Check your internet connection and try again.");
       setStatus("error");
@@ -326,7 +334,8 @@ export default function App() {
                   </div>
                   <p className="cam-note">
                     Warmer colours mark the regions that most influenced the prediction. Grad-CAM shows
-                    what the model used; it is not a tumor outline.
+                    what the model used; it is not a tumor outline. Results are only meaningful for
+                    brain MRI slices.
                   </p>
                 </div>
 
@@ -353,6 +362,10 @@ export default function App() {
             <p>
               Test accuracy on {N_TEST_IMAGES} held-out images. Accuracy on scans from other
               hospitals or scanners may be lower.
+            </p>
+            <p className="limit-note">
+              The model only knows brain MRI slices. Any other image is still forced into one of the
+              four classes, so its result is meaningless.
             </p>
           </div>
           <div className="info-card">
