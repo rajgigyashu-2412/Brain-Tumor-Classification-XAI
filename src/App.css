@@ -244,6 +244,9 @@ img { max-width: 100%; display: block; }
 .method-name { font-weight: 700; font-size: 14px; color: var(--text); }
 .method-speed { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
 .speed-fast { background: #e5f4e4; color: #1f7a4d; }
+
+
+
 .speed-slower { background: #f9eeda; color: #8a5a00; }
 .speed-slowest { background: #fbebeb; color: #9b1c1c; }
 .method-text { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
