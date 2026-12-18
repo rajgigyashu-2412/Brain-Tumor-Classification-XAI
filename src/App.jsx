@@ -170,7 +170,7 @@ export default function App() {
           {/* ---------- UPLOAD CARD ---------- */}
           <div className="card">
             <h2>
-              <StepBadge n={1} /> Upload MRI image
+              <StepBadge n={1} /> Tere maa ki pakoda
             </h2>
 
             {!preview ? (
