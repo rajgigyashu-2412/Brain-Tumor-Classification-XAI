@@ -1,11 +1,13 @@
-# Brain Tumor MRI Classifier: Frontend
+# Brain Tumor MRI Classifier: Website
 
-React (Vite) website for the ResNet50 brain tumor classifier hosted on a Hugging Face Space.
+React (Vite) website that runs a ResNet50 brain tumor classifier **in the visitor's browser**
+with ONNX Runtime Web. There is no backend server: the image never leaves the user's device,
+and hosting is free (website on Vercel, model file in a Hugging Face model repository).
 
 ## Run on your computer
 
 1. Install Node.js (LTS) from https://nodejs.org
-2. Open a terminal in this folder and run:
+2. In this folder run:
 
    ```
    npm install
@@ -18,19 +20,16 @@ Without a `.env` file the site runs in **demo mode** with example results.
 
 ## Connect your model
 
-1. Copy `.env.example` to `.env`.
-2. Set `VITE_HF_SPACE` to your Space, e.g. `your-username/brain-tumor-classifier`.
+1. Upload `brain_tumor_resnet50.onnx` to a free Hugging Face **model** repository.
+2. Copy `.env.example` to `.env` and set `VITE_MODEL_URL` to
+   `https://huggingface.co/<user>/<repo>/resolve/main/brain_tumor_resnet50.onnx`
 3. Restart `npm run dev`.
-
-The site calls the Space's `/classify` endpoint (defined in the Space's `app.py`).
 
 ## Deploy on Vercel
 
-1. Push this folder to a GitHub repository (the `.env` file is not uploaded).
-2. On vercel.com: **Add New → Project →** choose the repository. Vercel detects Vite automatically.
-3. Under **Environment Variables**, add `VITE_HF_SPACE` = `your-username/brain-tumor-classifier`.
-4. Click **Deploy**.
-
-If you change the environment variable later, redeploy so the site picks it up.
+1. Push this folder to GitHub (the `.env` file is not uploaded).
+2. On vercel.com: **Add New → Project →** choose the repository.
+3. Under **Environment Variables**, add `VITE_MODEL_URL` with the same address.
+4. Deploy. If you change the variable later, redeploy.
 
 Research demonstration only. Not a medical device.
